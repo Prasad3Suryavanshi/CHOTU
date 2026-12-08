@@ -75,6 +75,59 @@ function formatClock(totalSeconds) {
 }
 
 /* ============================================================
+   Theme (light / dark)
+   ============================================================ */
+
+const themeToggle = $("themeToggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const themeQuery = window.matchMedia("(prefers-color-scheme: light)");
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function applyTheme(theme, persist) {
+  document.documentElement.dataset.theme = theme;
+  if (themeMeta) {
+    themeMeta.setAttribute("content", theme === "light" ? "#eef1f7" : "#06070b");
+  }
+  if (themeToggle) {
+    const next = theme === "light" ? "dark" : "light";
+    themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
+    themeToggle.setAttribute("title", `Switch to ${next} theme`);
+  }
+  if (persist) {
+    try {
+      localStorage.setItem("chotu-theme", theme);
+    } catch {
+      /* storage can be unavailable; ignore */
+    }
+  }
+}
+
+// Sync meta/labels with the theme set before paint by the inline script.
+applyTheme(currentTheme(), false);
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const next = currentTheme() === "light" ? "dark" : "light";
+    applyTheme(next, true);
+    animate(themeToggle, { scale: [0.9, 1] }, { duration: 0.25, ease: "easeOut" });
+  });
+}
+
+// Follow the OS only while the visitor has not made an explicit choice.
+themeQuery.addEventListener("change", (event) => {
+  let saved = null;
+  try {
+    saved = localStorage.getItem("chotu-theme");
+  } catch {
+    /* ignore */
+  }
+  if (!saved) applyTheme(event.matches ? "light" : "dark", false);
+});
+
+/* ============================================================
    Tabs
    ============================================================ */
 

@@ -6,9 +6,42 @@ function expiredPage() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <title>Code expired · CHOTU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #06070b;
+      --ink: #f5f7fb;
+      --ink-dim: #c2c8d6;
+      --ink-faint: #9aa2b4;
+      --line: rgba(255, 255, 255, 0.12);
+      --glass: rgba(17, 20, 30, 0.74);
+      --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 40%);
+      --shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --btn-bg: linear-gradient(180deg, #f8f9fc, #dfe3ec);
+      --btn-ink: #080a0f;
+      --focus: #a6c6ff;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #eef1f7;
+        --ink: #0a0d15;
+        --ink-dim: #333a4a;
+        --ink-faint: #525a6b;
+        --line: rgba(10, 14, 24, 0.12);
+        --glass: rgba(255, 255, 255, 0.76);
+        --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4) 45%);
+        --shadow: 0 40px 90px -40px rgba(20, 30, 60, 0.35), inset 0 1px 0 #fff;
+        --btn-bg: linear-gradient(180deg, #161c28, #0a0e16);
+        --btn-ink: #f4f7fd;
+        --focus: #1b54c9;
+        color-scheme: light;
+      }
+    }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
@@ -16,9 +49,9 @@ function expiredPage() {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #06070b;
-      color: #f2f4f8;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       text-align: center;
       padding: 24px;
       position: relative;
@@ -52,11 +85,11 @@ function expiredPage() {
       position: relative;
       z-index: 1;
       width: min(100%, 400px);
-      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015) 40%), rgba(14,17,26,0.62);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 26px;
+      background: var(--sheen), var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 18px;
       padding: 0 28px 32px;
-      box-shadow: 0 50px 100px -40px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
       backdrop-filter: blur(28px) saturate(150%);
       -webkit-backdrop-filter: blur(28px) saturate(150%);
       overflow: hidden;
@@ -67,29 +100,29 @@ function expiredPage() {
       background: linear-gradient(90deg, #ff4d4d 0 20%, #ff9f1c 20% 40%, #ffd166 40% 60%, #2ee6a8 60% 80%, #4d8dff 80% 100%);
     }
     .eyebrow {
-      font-family: "Space Mono", ui-monospace, monospace;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: #7f8799;
+      color: var(--ink-faint);
       margin: 0 0 10px;
     }
-    h1 { font-size: 1.5rem; margin: 0 0 10px; letter-spacing: -0.02em; }
-    p { color: #a7aec0; line-height: 1.6; margin: 0; font-size: 0.94rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 700; }
+    p { color: var(--ink-dim); line-height: 1.6; margin: 0; font-size: 0.94rem; }
     a {
       display: inline-block;
       margin-top: 24px;
       padding: 13px 26px;
-      background: linear-gradient(180deg, #f8f9fc, #dfe3ec);
-      color: #080a0f;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
       text-decoration: none;
-      border-radius: 12px;
-      font-weight: 700;
+      border-radius: 10px;
+      font-weight: 600;
       font-size: 0.9rem;
-      box-shadow: 0 18px 34px -18px rgba(255,255,255,0.45), inset 0 1px 0 #fff;
+      box-shadow: 0 18px 34px -18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
     }
-    a:focus-visible { outline: 2px solid #8fb6ff; outline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   </style>
 </head>
 <body>
