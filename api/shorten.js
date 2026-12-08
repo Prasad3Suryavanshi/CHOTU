@@ -38,28 +38,34 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Please provide a valid http(s) URL." });
   }
 
-  // Try a few times in the unlikely event of a code collision.
-  let code;
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const candidate = generateCode();
-    const exists = await redis.exists(candidate);
-    if (!exists) {
-      code = candidate;
-      break;
+  try {
+    // Try a few times in the unlikely event of a code collision. `nx` makes
+    // the write atomic, so a concurrent request can never overwrite a code.
+    let code;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateCode();
+      const stored = await redis.set(candidate, url, { ex: TTL_SECONDS, nx: true });
+      if (stored) {
+        code = candidate;
+        break;
+      }
     }
+
+    if (!code) {
+      return res.status(500).json({ error: "Could not generate a unique code, try again." });
+    }
+
+    const origin = req.headers.origin || `https://${req.headers.host}`;
+
+    return res.status(200).json({
+      code,
+      shortUrl: `${origin}/${code}`,
+      expiresInSeconds: TTL_SECONDS,
+    });
+  } catch (error) {
+    console.error("shorten failed:", error);
+    return res.status(500).json({
+      error: "Could not reach the database. Check the server's Redis configuration.",
+    });
   }
-
-  if (!code) {
-    return res.status(500).json({ error: "Could not generate a unique code, try again." });
-  }
-
-  await redis.set(code, url, { ex: TTL_SECONDS });
-
-  const origin = req.headers.origin || `https://${req.headers.host}`;
-
-  return res.status(200).json({
-    code,
-    shortUrl: `${origin}/${code}`,
-    expiresInSeconds: TTL_SECONDS,
-  });
 }

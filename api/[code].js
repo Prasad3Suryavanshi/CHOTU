@@ -63,19 +63,20 @@ export default async function handler(req, res) {
   // Force the code from the URL directly to uppercase
   const upperCode = code.trim().toUpperCase();
 
-  const longUrl = await redis.get(upperCode);
+  try {
+    // Atomic burn-after-reading: read and delete in a single Redis command.
+    const longUrl = await redis.getdel(upperCode);
 
-  if (!longUrl) {
-    res.status(404).send(expiredPage());
-    return;
+    if (!longUrl) {
+      res.status(404).send(expiredPage());
+      return;
+    }
+
+    // Successfully found it! Redirect the browser to the long URL.
+    res.writeHead(302, { Location: longUrl });
+    res.end();
+  } catch (error) {
+    console.error("redirect failed:", error);
+    res.status(500).send(expiredPage());
   }
-
-  // --- NEW: BURN AFTER READING ---
-  // Instantly delete the code from the database.
-  await redis.del(upperCode);
-  // -------------------------------
-
-  // Successfully found it! Redirect the browser to the long URL.
-  res.writeHead(302, { Location: longUrl });
-  res.end();
 }

@@ -32,8 +32,8 @@ urlForm.addEventListener("submit", async (e) => {
       body: JSON.stringify({ url }),
     });
     
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to create code.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
 
     shortenFormWrap.hidden = true;
     shortenResultWrap.hidden = false;
@@ -171,10 +171,10 @@ codeForm.addEventListener("submit", async (e) => {
 
   try {
     const res = await fetch(`/api/resolve?code=${encodeURIComponent(code)}`);
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     
     if (!res.ok) {
-      throw new Error(data.error || "Invalid or expired code.");
+      throw new Error(data.error || `Request failed (${res.status}).`);
     }
 
     // Success -> Redirect happens instantly
