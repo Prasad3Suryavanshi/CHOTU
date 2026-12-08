@@ -2,83 +2,146 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CHOTU | Quick Link Sharing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#06070b" />
+  <meta name="description" content="CHOTU turns long links into one-time 6-character codes that self-destruct after 10 minutes or a single visit." />
+  <title>CHOTU | One-time links</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="aurora aurora--red"></span>
+    <span class="aurora aurora--blue"></span>
+    <span class="aurora aurora--green"></span>
+    <span class="backdrop-grid"></span>
+  </div>
 
-  <header class="top-header">
-    <div class="logo-wrap">
-      <h1 class="logo">CHOTU</h1>
-      <p class="tagline">INSTANT LINK SHARING</p>
-    </div>
-    <div class="spectrum-bar"></div>
-  </header>
-
-  <main class="container">
-    
-    <!-- CARD 1: CREATE A CODE -->
-    <section class="polaroid-card">
-      <div class="photo-area">
-        
-        <div id="shortenFormWrap" class="card-content">
-          <h2 class="card-title">SHARE A LINK</h2>
-          <p class="card-desc">Paste a long URL to generate a 6-digit code.</p>
-          
-          <form id="urlForm" autocomplete="off" class="action-form">
-            <input id="urlInput" type="url" placeholder="https://..." required />
-            <p class="error-msg" id="shortenError" hidden></p>
-            <button type="submit" id="shortenBtn" class="primary-btn">CREATE CODE</button>
-          </form>
-        </div>
-
-        <div id="shortenResultWrap" class="card-content" hidden>
-          <h2 class="card-title">YOUR CODE</h2>
-          
-          <!-- Visual Timer Bar -->
-          <div class="timer-track">
-            <div class="timer-fill" id="timerFill"></div>
-          </div>
-          
-          <!-- Click directly on this element to copy -->
-          <div class="code-display" id="codeText" title="Click to copy" data-original="">------</div>
-          <p class="click-hint" id="copyHint">CLICK THE CODE TO COPY</p>
-          
-          <div class="button-group">
-            <button id="resetBtn" class="secondary-btn">NEW LINK</button>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- CARD 2: USE A CODE -->
-    <section class="polaroid-card">
-      <div class="photo-area">
-        <div class="card-content">
-          <h2 class="card-title">USE A CODE</h2>
-          <p class="card-desc">Enter a 6-digit code to open the link.</p>
-          
-          <form id="codeForm" autocomplete="off" class="action-form">
-            <input id="codeInput" type="text" placeholder="XXXXXX" maxlength="6" required />
-            <p class="error-msg" id="redirectError" hidden></p>
-            <button type="submit" id="goBtn" class="primary-btn">OPEN LINK</button>
-          </form>
+  <div class="shell">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-2 2" />
+            <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l2-2" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1 class="brand-name">CHOTU</h1>
+          <p class="brand-tag">ONE-TIME LINKS · 10 MINUTES</p>
         </div>
       </div>
-    </section>
+    </header>
 
-  </main>
+    <main class="stage">
+      <section class="glass-card">
+        <div class="spectrum" aria-hidden="true"></div>
 
-  <footer class="site-footer">
-    MADE BY <a href="https://github.com/Prasad3Suryavanshi" target="_blank" rel="noopener noreferrer">PRASAD SURYAVANSHI</a>
-  </footer>
+        <div class="tabs" role="tablist" aria-label="Choose an action">
+          <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+          <button class="tab" id="tab-share" type="button" role="tab"
+                  aria-selected="true" aria-controls="panel-share" tabindex="0">Share a link</button>
+          <button class="tab" id="tab-use" type="button" role="tab"
+                  aria-selected="false" aria-controls="panel-use" tabindex="-1">Use a code</button>
+        </div>
 
-  <script src="script.js"></script>
+        <div class="panels">
+          <section class="panel" id="panel-share" role="tabpanel" aria-labelledby="tab-share">
+            <div class="view" id="shortenFormWrap">
+              <h2 class="title">Share a link</h2>
+              <p class="lede">Paste a long URL and get a 6-character code. It opens once, then burns.</p>
+
+              <form id="urlForm" class="form" autocomplete="off" novalidate>
+                <label class="sr-only" for="urlInput">Long URL</label>
+                <div class="input-wrap">
+                  <input id="urlInput" name="url" type="url" inputmode="url"
+                         placeholder="https://example.com/a/very/long/link" required />
+                  <span class="input-ring" aria-hidden="true"></span>
+                </div>
+                <p class="error" id="shortenError" role="alert" hidden></p>
+                <button id="shortenBtn" class="btn btn-primary" type="submit">
+                  <span class="btn-label">Create code</span>
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span class="sweep" aria-hidden="true"></span>
+                </button>
+              </form>
+            </div>
+
+            <div class="view" id="shortenResultWrap" hidden>
+              <div class="result-head">
+                <h2 class="title">Your code</h2>
+                <span class="countdown" id="expiryText" aria-hidden="true">10:00</span>
+              </div>
+              <p class="lede">Share it. The first open redirects, then the code is gone.</p>
+
+              <div class="timer-track" id="timerTrack" role="progressbar"
+                   aria-label="Time until this code expires" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="timer-fill" id="timerFill"></div>
+              </div>
+
+              <div class="code-wrap">
+                <button class="code" id="codeText" type="button" title="Click to copy"></button>
+                <span class="stamp" id="copyStamp" aria-hidden="true">COPIED</span>
+              </div>
+              <p class="copy-hint" id="copyHint">Click the code to copy</p>
+
+              <button id="resetBtn" class="btn btn-ghost" type="button">New link</button>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-use" role="tabpanel" aria-labelledby="tab-use" hidden>
+            <h2 class="title">Use a code</h2>
+            <p class="lede">Type the 6 characters to open the link. Each code works once.</p>
+
+            <form id="codeForm" class="form" autocomplete="off" novalidate>
+              <fieldset class="otp" id="otpGroup">
+                <legend class="sr-only">6-character code</legend>
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 1 of 6" />
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 2 of 6" />
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 3 of 6" />
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 4 of 6" />
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 5 of 6" />
+                <input class="otp-input" type="text" maxlength="1" inputmode="text"
+                       autocapitalize="characters" spellcheck="false"
+                       pattern="[A-Za-z0-9]" aria-label="Character 6 of 6" />
+              </fieldset>
+              <p class="error" id="redirectError" role="alert" hidden></p>
+              <button id="goBtn" class="btn btn-primary" type="submit">
+                <span class="btn-label">Open link</span>
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="sweep" aria-hidden="true"></span>
+              </button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <p class="footnote">Codes self-destruct after <strong>10 minutes</strong> or one use.</p>
+    </main>
+
+    <footer class="site-footer">
+      <span>Made by</span>
+      <a href="https://github.com/Prasad3Suryavanshi" target="_blank" rel="noopener noreferrer">Prasad Suryavanshi</a>
+    </footer>
+  </div>
+
+  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+  <script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
